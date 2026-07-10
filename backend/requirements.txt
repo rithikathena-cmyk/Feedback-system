@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy
+pymysql
+python-dotenv
+pydantic
+passlib[bcrypt]
+rapidfuzz
+python-multipart
+email-validator
+PyMuPDF
