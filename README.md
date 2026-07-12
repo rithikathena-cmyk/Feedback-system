@@ -1,94 +1,91 @@
 # 🎓 Academic Feedback System
 
-A full-stack, production-ready Student Feedback Management System built with **FastAPI** (Backend) and **Streamlit** (Frontend). This platform allows administrators to manage teaching staff, empowers teachers to create dynamic feedback questionnaires, and provides students with an intuitive portal to submit their course evaluations.
+Hey there! 👋 Welcome to the Academic Feedback System. 
 
-## 🚀 Key Features
+We built this project to make collecting, managing, and analyzing student feedback as painless (and visually appealing!) as possible. Whether you're an admin managing dozens of teachers, a teacher trying to figure out how your latest lectures landed, or a student just wanting to leave an honest review, this system has a dedicated, easy-to-use portal just for you.
 
-*   **🔒 Secure Authentication:** 
-    *   Stateless, role-based JWT (JSON Web Token) authentication.
-    *   Secure sessions for Admins and Teachers.
-    *   Implementation of both short-lived Access Tokens and long-lived Refresh Tokens.
-    *   Password hashing using `bcrypt`.
-*   **🛠️ Full CRUD Operations:** 
-    *   Complete Create, Read, Update, and Delete endpoints for Admin management, Teachers, Questions, and Feedback.
-*   **🧠 Advanced Business Logic:** 
-    *   Dynamic scaling question counts (teachers can create 15 to 25 custom questions).
-    *   Automated feedback processing and aggregated analytics reporting.
-*   **📊 Interactive Analytics Dashboard:** 
-    *   Beautiful data visualizations using **Plotly**.
-    *   Includes Gauge charts for average ratings, Donut charts for positive/negative sentiment, and interactive Spline Line & Bar charts for question-by-question performance tracking.
-*   **👨‍🎓 Dedicated Portals:** 
-    *   **Admin Portal:** Manage staff and view system-wide reports.
-    *   **Teacher Portal:** Generate questions and view class feedback analytics.
-    *   **Student Portal:** Clean, distraction-free interface for submitting evaluations.
+## ✨ What makes it special?
 
-## 💻 Tech Stack
+*   **Rock-Solid Security:** We don't take any chances with user data. The app uses industry-standard JWT (JSON Web Tokens) with short-lived access tokens and refresh tokens, plus `bcrypt` for hashing passwords. 
+*   **Fully Featured (CRUD):** Admins can seamlessly create, read, update, and delete teacher accounts. Everything is wired up to a proper database backend.
+*   **Smart & Flexible:** Teachers aren't locked into rigid templates. They can dynamically generate anywhere from 15 to 25 custom questions for their students.
+*   **Beautiful Analytics:** We ditched the boring spreadsheets! Instead, we use Plotly to serve up gorgeous, interactive dashboards. You'll find gauge charts, positive/negative donut charts, and smooth trend lines that make spotting performance patterns a breeze.
 
-*   **Backend:** Python, FastAPI, SQLAlchemy, Pydantic, Passlib, python-jose (JWT)
-*   **Frontend:** Python, Streamlit, Plotly, Pandas
-*   **Database:** PostgreSQL / SQLite (Configurable via SQLAlchemy)
+## 💻 Under the Hood
+
+Here is the tech stack powering the system:
+*   **Backend:** Python, FastAPI, SQLAlchemy
+*   **Frontend:** Python, Streamlit, Plotly
+*   **Database:** PostgreSQL / SQLite
 
 ---
 
-## ⚙️ Installation & Setup
+## 🚀 How to Run It Locally
 
-### 1. Clone the repository
+Want to take it for a spin? It's super easy to get running on your own machine.
+
+### 1. Grab the code
 ```bash
 git clone https://github.com/yourusername/feedback-system.git
 cd feedback-system
 ```
 
-### 2. Set up the Backend (FastAPI)
+### 2. Fire up the Backend
+Open up a terminal and navigate to the backend folder:
 ```bash
 cd backend
 
-# Create a virtual environment
+# It's always best to use a virtual environment!
 python -m venv venv
-# Activate the virtual environment
 # Windows: venv\Scripts\activate
 # Mac/Linux: source venv/bin/activate
 
-# Install requirements
+# Install the necessary packages
 pip install -r requirements.txt
 
-# Run the FastAPI server (starts on http://localhost:8000)
+# Start the engine!
 uvicorn main:app --reload
 ```
+*(Your backend is now happily running on `http://localhost:8000`)*
 
-### 3. Set up the Frontend (Streamlit)
-Open a **new terminal window**, and ensure your virtual environment is activated.
+### 3. Launch the Frontend
+Leave the backend running, open a **new** terminal window, and activate your virtual environment again.
 ```bash
 cd streamlit
 
-# Install frontend requirements (if separate)
+# Install frontend packages 
 pip install -r requirements.txt
 
-# Run the Streamlit app (starts on http://localhost:8501)
+# Launch the app
 streamlit run app.py
 ```
+*(Boom! Your browser should automatically open to `http://localhost:8501`)*
 
 ---
 
-## 🧪 Testing the Flow (For Leads/QA)
+## 🧪 Testing it out
 
-Please refer to the [TESTING_FLOW.md](./TESTING_FLOW.md) document in the root of this repository for a comprehensive, step-by-step guide on how to test the end-to-end flow of the application from an Admin, Teacher, and Student perspective.
+If you're a QA tester or a team lead looking to verify that everything works end-to-end, we've got you covered. 
+
+Check out the [TESTING_FLOW.md](./TESTING_FLOW.md) guide in this folder. It walks you through the exact steps to log in as an Admin, create a teacher, set up questions, submit a mock student review, and watch the analytics dashboard light up!
 
 ---
 
 ## 📁 Project Structure
-```
+
+Curious about how the files are organized? Here's a quick map:
+```text
 feedback-system/
 ├── backend/
-│   ├── main.py           # FastAPI application & endpoints
-│   ├── models.py         # SQLAlchemy database models (if separated)
-│   ├── requirements.txt  # Backend dependencies
-│   └── .env              # Environment variables (Database URL, Secret Keys)
+│   ├── main.py           # The brains (FastAPI endpoints)
+│   ├── models.py         # Database structure
+│   └── .env              # Keep your secrets (like DB URLs) safe here!
 ├── streamlit/
-│   ├── app.py            # Streamlit entry point (Sidebar navigation)
-│   ├── admin.py          # Admin Dashboard UI
-│   ├── teacher.py        # Teacher Dashboard UI
-│   ├── student.py        # Student Feedback UI
-│   └── api.py            # Wrapper for FastAPI HTTP requests
-├── TESTING_FLOW.md       # Step-by-step guide for testing
-└── README.md             # Project documentation
+│   ├── app.py            # The main entry point for the frontend
+│   ├── admin.py          # Admin Dashboard
+│   ├── teacher.py        # Teacher Dashboard
+│   ├── student.py        # Student Feedback Portal
+│   └── api.py            # Helper file to talk to the backend
+├── TESTING_FLOW.md       # A handy guide for testing the flow
+└── README.md             # You are here!
 ```
