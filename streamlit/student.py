@@ -54,13 +54,13 @@ def student_login():
             st.error(str(e))
 
 
-def submit_feedback():
-    st.header("Student Feedback")
+def submit_feedback(teacher_id):
+    st.subheader("Student Feedback Form")
     
     try:
         with st.spinner("Loading feedback questions..."):
             response = api.get(
-                "/feedback/student/questions",
+                f"/feedback/student/questions/{teacher_id}",
                 st.session_state.get("student_token")  # safe
             )
         
@@ -122,6 +122,7 @@ def submit_feedback():
 
             payload = {
                 "register_no": st.session_state.get("register_no"),
+                "teacher_id": teacher_id,
                 "responses": final_responses
             }
 
@@ -133,7 +134,6 @@ def submit_feedback():
                 )
 
             if response.status_code in [200, 201]:
-                st.session_state.feedback_submitted = True
                 st.toast("Feedback Submitted Successfully!", icon="🎉")
                 st.balloons()
                 st.rerun()
@@ -145,10 +145,45 @@ def submit_feedback():
 
 
 def student_dashboard():
-    if st.session_state.get("feedback_submitted", False):
-        st.info("Feedback has already been submitted for this session.")
-    else:
-        submit_feedback()
+    st.header("Student Dashboard")
+    
+    try:
+        with st.spinner("Loading subjects..."):
+            register_no = st.session_state.get("register_no")
+            response = api.get(
+                f"/feedback/student/subjects?register_no={register_no}", 
+                st.session_state.get("student_token")
+            )
+        
+        if response.status_code != 200:
+            show_api_error(response)
+            return
+            
+        subjects = response.json()
+        
+        if not subjects:
+            st.info("No subjects available.")
+            return
+            
+        subject_options = {
+            f"{s['subject']} - {s['name']} ({s['department']})": s
+            for s in subjects
+        }
+        
+        selected_subject_str = st.selectbox(
+            "Select Subject to Provide Feedback",
+            options=list(subject_options.keys())
+        )
+        
+        selected_subject = subject_options[selected_subject_str]
+        
+        if selected_subject["has_submitted"]:
+            st.info(f"Feedback has already been submitted for {selected_subject['subject']} ({selected_subject['name']}).")
+        else:
+            submit_feedback(selected_subject["teacher_id"])
+            
+    except Exception as e:
+        st.error(str(e))
 
 def student_portal():
     # ---------- IMPROVED CONDITION ----------

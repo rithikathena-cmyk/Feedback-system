@@ -3,9 +3,7 @@ import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from core.database import SessionLocal
-from models.admin import Admin
-from core.security import hash_password
+from main import SessionLocal, Admin, hash_password
 
 def create_admin(username, password):
     db = SessionLocal()

@@ -23,14 +23,21 @@ def teacher_login():
     st.subheader("Teacher Login")
 
     teacher_id = st.text_input("Teacher ID")
+    password = st.text_input("Password", type="password")
 
     if st.button("Login", key="teacher_login_button", width="stretch"):
-        if not teacher_id:
-            st.warning("Please enter Teacher ID.")
+        if not teacher_id or not password:
+            st.warning("Please enter Teacher ID and Password.")
             return
 
         try:
-            response = api.post(f"/feedback/teachers/login?teacher_id={teacher_id}", {})
+            response = api.post(
+                "/auth/teacher/login", 
+                form_data={
+                    "username": teacher_id,
+                    "password": password
+                }
+            )
 
             if response.status_code == 200:
                 data = response.json()
@@ -121,16 +128,18 @@ def analytics_dashboard():
         st.divider()
 
         # Overall distribution
-        st.subheader("Overall Rating Distribution")
+        st.subheader("🍩 Overall Rating Distribution")
         dist = data["distribution"]
         ratings = ["Excellent", "Very Good", "Good", "Average", "Needs Improvement"]
         
-        col_dist, col_chart = st.columns([2, 3])
-        with col_dist:
+        col_dist1, col_chart1, col_chart2 = st.columns([1, 2, 2])
+        
+        with col_dist1:
             for rating in ratings:
                 st.metric(rating, dist.get(rating, 0))
         
-        with col_chart:
+        # Standard Pie Chart
+        with col_chart1:
             dist_data = {r: dist.get(r, 0) for r in ratings if dist.get(r, 0) > 0}
             if dist_data:
                 chart_df = pd.DataFrame({
@@ -138,7 +147,8 @@ def analytics_dashboard():
                     "Count": list(dist_data.values())
                 })
                 import plotly.express as px
-                fig = px.pie(chart_df, values='Count', names='Rating', hole=0.5,
+                fig = px.pie(chart_df, values='Count', names='Rating', hole=0.4,
+                             title="Detailed Breakdown",
                              color='Rating',
                              color_discrete_map={
                                  "Excellent": "#00CC96",
@@ -147,11 +157,62 @@ def analytics_dashboard():
                                  "Average": "#FFA15A",
                                  "Needs Improvement": "#EF553B"
                              })
-                fig.update_traces(textposition='inside', textinfo='percent+label')
-                fig.update_layout(margin=dict(t=0, b=0, l=0, r=0))
+                fig.update_traces(textposition='inside', textinfo='percent+label', pull=[0.05]*len(dist_data))
+                fig.update_layout(margin=dict(t=30, b=0, l=0, r=0), showlegend=False)
                 import uuid
                 st.plotly_chart(fig, width='stretch', key=str(uuid.uuid4()))
 
+        # Good vs Bad Donut Chart
+        with col_chart2:
+            good = dist.get("Excellent", 0) + dist.get("Very Good", 0) + dist.get("Good", 0)
+            bad = dist.get("Average", 0) + dist.get("Needs Improvement", 0)
+            if good > 0 or bad > 0:
+                gb_df = pd.DataFrame({"Category": ["Positive 🟢", "Negative 🔴"], "Count": [good, bad]})
+                fig_gb = px.pie(gb_df, values='Count', names='Category', hole=0.6,
+                                title="Positive vs Negative",
+                                color='Category',
+                                color_discrete_map={"Positive 🟢": "#00CC96", "Negative 🔴": "#EF553B"})
+                fig_gb.update_traces(textposition='inside', textinfo='percent')
+                fig_gb.update_layout(margin=dict(t=30, b=0, l=0, r=0), showlegend=True, 
+                                     legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5))
+                st.plotly_chart(fig_gb, width='stretch', key=str(uuid.uuid4()))
+
+        st.divider()
+
+        # Performance Trends
+        st.subheader("📈 Performance Trends Across Questions")
+        
+        trend_data = []
+        for index, item in enumerate(data["question_analysis"], start=1):
+            total = sum(item.get(r, 0) for r in ratings)
+            if total > 0:
+                score = (5*item.get("Excellent", 0) + 4*item.get("Very Good", 0) + 
+                         3*item.get("Good", 0) + 2*item.get("Average", 0) + 
+                         1*item.get("Needs Improvement", 0)) / total
+            else:
+                score = 0
+            trend_data.append({"Question": f"Q{index}", "Average Score": score})
+
+        if trend_data:
+            trend_df = pd.DataFrame(trend_data)
+            
+            c1, c2 = st.columns(2)
+            
+            with c1:
+                fig_line = px.line(trend_df, x="Question", y="Average Score", markers=True,
+                                   title="Trend Line (Score Progression)")
+                fig_line.update_traces(line_color="#636EFA", marker=dict(size=8, color="#00CC96"), line_shape="spline", fill='tozeroy', fillcolor="rgba(99, 110, 250, 0.2)")
+                fig_line.update_layout(yaxis_range=[0, 5], margin=dict(t=30, b=0, l=0, r=0))
+                st.plotly_chart(fig_line, width='stretch', key=str(uuid.uuid4()))
+
+            with c2:
+                fig_bar = px.bar(trend_df, x="Question", y="Average Score", text_auto='.2f',
+                                 title="Score per Question (Bar Comparison)",
+                                 color="Average Score", color_continuous_scale="Tealgrn")
+                fig_bar.update_layout(yaxis_range=[0, 5], margin=dict(t=30, b=0, l=0, r=0), coloraxis_showscale=False)
+                fig_bar.update_traces(marker_line_color='black', marker_line_width=1, opacity=0.8)
+                st.plotly_chart(fig_bar, width='stretch', key=str(uuid.uuid4()))
+                
         st.divider()
 
         # Question-wise analysis
@@ -327,9 +388,11 @@ def view_questions():
 def create_questions():
     st.header("➕ Create Questions")
 
+    num_questions = st.number_input("Number of questions to create (15-25)", min_value=15, max_value=25, value=15, step=1)
+
     with st.form("create_question_form"):
         questions = []
-        for i in range(15):
+        for i in range(num_questions):
             st.markdown(f"### Question {i+1}")
             question = st.text_input("Question", key=f"question_{i}")
 
@@ -374,7 +437,7 @@ def create_questions():
             st.session_state.get("teacher_token"),
         )
         if response.status_code in [200, 201]:
-            st.toast("15 questions created successfully!", icon="✅")
+            st.toast(f"{num_questions} questions created successfully!", icon="✅")
             st.rerun()
         else:
             show_api_error(response)
@@ -422,35 +485,7 @@ def download_report():
 # ====================== UPLOAD PDF ======================
 def upload_pdf_page():
     st.header("📄 Upload PDF (Topic Extraction)")
-    st.write("Upload a PDF document to automatically extract topics. This will be used for future question retrieval.")
-
-    uploaded_file = st.file_uploader("Choose a PDF file", type=["pdf"])
-
-    if uploaded_file is not None:
-        if st.button("Extract Topics", type="primary", width="stretch"):
-            with st.spinner("Extracting topics..."):
-                try:
-                    files = {"file": (uploaded_file.name, uploaded_file.getvalue(), "application/pdf")}
-                    response = api.post(
-                        f"/teacher/{st.session_state.get('teacher_id')}/upload-pdf",
-                        {},  # payload
-                        token=st.session_state.get("teacher_token"),
-                        files=files
-                    )
-
-                    if response.status_code == 200:
-                        data = response.json()
-                        st.toast(f"Successfully extracted {data['total_topics']} topics!", icon="🎉")
-                        
-                        topics = data.get("topics_flat", [])
-                        if topics:
-                            # Display as a dataframe
-                            df = pd.DataFrame(topics)
-                            st.dataframe(df, width='stretch')
-                    else:
-                        show_api_error(response)
-                except Exception as e:
-                    st.error(f"Upload failed: {str(e)}")
+    st.info("Coming soon!")
 
 
 # ====================== TEACHER DASHBOARD ======================

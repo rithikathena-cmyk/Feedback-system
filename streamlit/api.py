@@ -30,7 +30,7 @@ class APIClient:
     # -----------------------------
     # POST
     # -----------------------------
-    def post(self, endpoint, data=None, params=None, token=None, files=None):
+    def post(self, endpoint, data=None, params=None, token=None, files=None, form_data=None):
         headers = self._headers(token)
         # If files are provided, do not force Content-Type: application/json
         # requests will set it to multipart/form-data with boundary
@@ -42,6 +42,15 @@ class APIClient:
                 params=params,
                 headers=headers,
                 files=files
+            )
+        elif form_data is not None:
+            headers.pop("Content-Type", None)
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+            return requests.post(
+                f"{self.base_url}{endpoint}",
+                data=form_data,
+                params=params,
+                headers=headers
             )
         else:
             return requests.post(

@@ -18,17 +18,17 @@ st.markdown("""
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
     
     html, body, [class*="css"]  {
-        font-family: 'Inter', sans-serif;
+        font-family: 'Inter', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
     }
 
     /* Elegant production-level background */
     .stApp {
-        background-color: #0B0F19;
+        background-color: #03112E;
         background-image: 
-            radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.2) 0px, transparent 50%),
-            radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
-            radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%),
-            radial-gradient(at 0% 100%, rgba(236, 72, 153, 0.1) 0px, transparent 50%);
+            radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.25) 0px, transparent 50%),
+            radial-gradient(at 100% 0%, rgba(2, 132, 199, 0.2) 0px, transparent 50%),
+            radial-gradient(at 100% 100%, rgba(3, 105, 161, 0.15) 0px, transparent 50%),
+            radial-gradient(at 0% 100%, rgba(56, 189, 248, 0.15) 0px, transparent 50%);
         background-attachment: fixed;
     }
     
@@ -105,9 +105,8 @@ st.markdown("""
         color: #F8F9FA !important;
     }
     h1 {
-        background: linear-gradient(to right, #60A5FA, #A78BFA);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #60A5FA !important;
+        font-weight: 800;
     }
     
     /* Inputs */
@@ -218,16 +217,14 @@ def home():
         }
         
         .title-wrapper h1 {
-            background: linear-gradient(to right, #60A5FA, #A78BFA);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #60A5FA;
             font-size: 4rem;
             animation: floatTitle 4s ease-in-out infinite;
         }
 
         /* Large Animated Portal Cards */
         div[data-testid="column"] div.stButton > button {
-            height: 200px;
+            height: 120px;
             font-size: 1.8rem;
             border-radius: 24px;
             background: linear-gradient(145deg, #1E293B, #0F172A);
@@ -240,10 +237,10 @@ def home():
             animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
         }
         
-        /* Staggered animation for the 3 columns */
-        div[data-testid="column"]:nth-child(1) div.stButton > button { animation-delay: 0.1s; }
-        div[data-testid="column"]:nth-child(2) div.stButton > button { animation-delay: 0.2s; }
-        div[data-testid="column"]:nth-child(3) div.stButton > button { animation-delay: 0.3s; }
+        /* Staggered animation for the vertical list */
+        div.stButton[key="btn_admin"] > button { animation-delay: 0.1s; }
+        div.stButton[key="btn_teacher"] > button { animation-delay: 0.2s; }
+        div.stButton[key="btn_student"] > button { animation-delay: 0.3s; }
 
         div[data-testid="column"] div.stButton > button::before {
             content: "";
@@ -279,19 +276,21 @@ def home():
     st.write("")
     st.write("")
     
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3 = st.columns([1, 2, 1])
 
-    with col1:
+    with col2:
         if st.button("🛡 Admin Portal", width="stretch", key="btn_admin"):
             st.session_state.portal = "admin"
             st.rerun()
 
-    with col2:
+        st.write("")
+
         if st.button("👨‍🏫 Teacher Portal", width="stretch", key="btn_teacher"):
             st.session_state.portal = "teacher"
             st.rerun()
 
-    with col3:
+        st.write("")
+
         if st.button("👨‍🎓 Student Portal", width="stretch", key="btn_student"):
             st.session_state.portal = "student"
             st.rerun()
